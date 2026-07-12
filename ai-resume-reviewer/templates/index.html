@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Reviewer</title>
+    <!-- Tailwind CSS for sleek UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans">
+
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-blue-500 mb-2">
+                AI Resume Reviewer
+            </h1>
+            <p class="text-gray-400">Optimize your resume against ATS tracking frameworks using the Groq API Engine.</p>
+        </header>
+
+        <!-- Main Form -->
+        <div class="bg-gray-800 rounded-xl p-6 shadow-xl border border-gray-700">
+            <form id="analysisForm" class="space-y-6">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Job Description Input -->
+                    <div>
+                        <label class="block text-sm font-semibold text-teal-400 mb-2">Target Job Description</label>
+                        <textarea id="jobDescription" name="job_description" rows="12" 
+                            class="w-full bg-gray-900 border border-gray-600 rounded-lg p-3 text-sm focus:outline-none focus:border-teal-400 placeholder-gray-500 text-white"
+                            placeholder="Paste the target job description details here..."></textarea>
+                    </div>
+
+                    <!-- Resume Text Input -->
+                    <div>
+                        <label class="block text-sm font-semibold text-teal-400 mb-2">Your Resume Text</label>
+                        <textarea id="resumeText" name="resume_text" rows="12" 
+                            class="w-full bg-gray-900 border border-gray-600 rounded-lg p-3 text-sm focus:outline-none focus:border-teal-400 placeholder-gray-500 text-white"
+                            placeholder="Paste the plain text content of your resume here..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center">
+                    <button type="submit" id="submitBtn" 
+                        class="bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition duration-200 w-full md:w-auto">
+                        Analyze System Match
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Loading State Spinner -->
+        <div id="loadingState" class="hidden text-center my-8">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-400 mb-2"></div>
+            <p class="text-gray-400 text-sm">Groq LLM is running deep resume verification analysis...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden mt-8 bg-gray-800 rounded-xl p-6 shadow-xl border border-teal-500/30">
+            <h2 class="text-2xl font-bold text-teal-400 mb-4 border-b border-gray-700 pb-2">Analysis Evaluation Output</h2>
+            <!-- Preformatted block to perfectly preserve AI markdown structure -->
+            <pre id="analysisOutput" class="whitespace-pre-wrap text-sm text-gray-300 font-mono bg-gray-950 p-4 rounded-lg border border-gray-800 leading-relaxed"></pre>
+        </div>
+    </div>
+
+    <!-- Frontend AJAX Logic -->
+    <script>
+        document.getElementById('analysisForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const jobDescription = document.getElementById('jobDescription').value.trim();
+            const resumeText = document.getElementById('resumeText').value.trim();
+            
+            if(!jobDescription || !resumeText) {
+                alert('Please provide both parameters to run evaluation.');
+                return;
+            }
+
+            // UI shifts
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('submitBtn').disabled = true;
+
+            // Prepare dynamic form payload data
+            const formData = new FormData();
+            formData.append('job_description', jobDescription);
+            formData.append('resume_text', resumeText);
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('analysisOutput').textContent = data.analysis;
+                    document.getElementById('resultsSection').classList.remove('hidden');
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to complete analysis.'));
+                }
+            } catch (err) {
+                alert('Network connection error occurred.');
+                console.error(err);
+            } finally {
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('submitBtn').disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
