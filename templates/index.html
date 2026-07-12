@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Reviewer & ATS Matcher</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans antialiased">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-indigo-600 tracking-tight flex items-center gap-2">
+                🚀 AI Resume Reviewer
+            </h1>
+            <span class="text-xs bg-indigo-100 text-indigo-800 font-semibold px-2.5 py-0.5 rounded-full">Groq Llama-3 Engine</span>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Left Side: Input Form -->
+            <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Upload & Compare Details</h2>
+                <form id="analyzeForm" class="space-y-6">
+                    <div>
+                        <label for="job_description" class="block text-sm font-medium text-gray-700 mb-1">Target Job Description</label>
+                        <textarea id="job_description" name="job_description" rows="6" class="w-full rounded-md border-gray-300 shadow-sm border p-3 focus:border-indigo-500 focus:ring-indigo-500 text-sm" placeholder="Paste the target job description details here..."></textarea>
+                    </div>
+                    
+                    <div>
+                        <label for="resume_text" class="block text-sm font-medium text-gray-700 mb-1">Your Resume Text</label>
+                        <textarea id="resume_text" name="resume_text" rows="8" class="w-full rounded-md border-gray-300 shadow-sm border p-3 focus:border-indigo-500 focus:ring-indigo-500 text-sm" placeholder="Paste your complete resume plain text content here..."></textarea>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-md transition duration-150 ease-in-out shadow-sm flex justify-center items-center gap-2">
+                        Analyze System Match
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Side: Real-time Analysis Report Output -->
+            <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 flex flex-col">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center justify-between">
+                    <span>ATS Optimization Report</span>
+                    <span id="loadingSpinner" class="hidden text-sm font-normal text-indigo-600 animate-pulse">Analyzing via AI...</span>
+                </h2>
+                
+                <div id="outputContainer" class="flex-1 bg-gray-50 rounded-lg p-4 border border-dashed border-gray-200 text-gray-500 text-sm overflow-y-auto whitespace-pre-line">
+                    Your deep automated system match analysis scorecard and actionable insight summaries will generate here inside this window dashboard live after submission.
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 text-xs text-gray-400 mt-12">
+        AI Resume Reviewer © 2026 Milestone Edition · Powering Intelligent Engineering Insights
+    </footer>
+
+    <!-- Frontend Async AJAX Logic -->
+    <script>
+        document.getElementById('analyzeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const outputContainer = document.getElementById('outputContainer');
+            
+            const formData = new FormData(this);
+            
+            // Set loading UI states
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            loadingSpinner.classList.remove('hidden');
+            outputContainer.innerText = "Connecting to Groq API framework engine... Please wait...";
+            outputContainer.classList.remove('text-gray-500', 'text-red-600');
+            outputContainer.classList.add('text-gray-800');
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    outputContainer.innerText = data.analysis;
+                } else {
+                    outputContainer.innerText = `Error: ${data.error}`;
+                    outputContainer.classList.add('text-red-600');
+                }
+            } catch (err) {
+                outputContainer.innerText = `System Error: Failed to execute response stream parsing. details: ${err.message}`;
+                outputContainer.classList.add('text-red-600');
+            } finally {
+                // Reset standard triggers
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                loadingSpinner.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
